@@ -1,0 +1,10 @@
+# Normalize to LF in the repository regardless of the platform checked out on,
+# so a Windows clone does not show every file as modified elsewhere.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.pdf binary
+
+# Generated: collapse it in diffs and exclude it from language stats.
+package-lock.json -diff linguist-generated

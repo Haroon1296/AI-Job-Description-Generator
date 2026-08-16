@@ -1,0 +1,29 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?set OPENAI_API_KEY in your shell or a root .env file}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      CORS_ORIGIN: http://localhost:8080
+      # nginx sits in front, so read the real client IP for rate limiting.
+      TRUST_PROXY: 1
+    expose:
+      - '5000'
+    restart: unless-stopped
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+      args:
+        # Empty: the browser calls /api on the same origin and nginx proxies it.
+        VITE_API_URL: ''
+    ports:
+      - '8080:80'
+    depends_on:
+      - server
+    restart: unless-stopped
